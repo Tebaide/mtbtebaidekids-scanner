@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -87,19 +88,10 @@
       scanner = new Html5Qrcode('reader');
 
       try {
-        const cameras = await Html5Qrcode.getCameras();
-
-        if (!cameras || cameras.length === 0) {
-          showMessage('Nessuna fotocamera disponibile.');
-          return;
-        }
-
-        const camera =
-          cameras.find(c => /back|rear|environment/i.test(c.label)) ||
-          cameras[0];
+        const camera = { facingMode: "environment" };
 
         await scanner.start(
-          camera.id,
+          camera,
           { fps: 10, qrbox: { width: 250, height: 250 } },
           function(decodedText) {
             if (!scanning) return;
