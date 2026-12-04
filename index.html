@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MTB TEBAIDE KIDS - Scanner QR</title>
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f4f6;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 450px;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    h2 {
+      color: #173d2b;
+    }
+
+    button {
+      background: #173d2b;
+      color: white;
+      border: 0;
+      padding: 14px 22px;
+      border-radius: 8px;
+      font-size: 16px;
+      margin: 8px;
+    }
+
+    #reader {
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    #message {
+      margin-top: 18px;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2>MTB TEBAIDE KIDS</h2>
+    <p>Scanner tessere QR</p>
+
+    <button id="startButton" onclick="startScanner()">
+      Avvia fotocamera
+    </button>
+
+    <button onclick="stopScanner()">
+      Ferma
+    </button>
+
+    <div id="reader"></div>
+    <div id="message">Premi Avvia fotocamera per iniziare.</div>
+  </div>
+
+  <script>
+    let scanner = null;
+    let scanning = false;
+
+    function showMessage(message) {
+      document.getElementById('message').textContent = message;
+    }
+
+    async function startScanner() {
+      if (scanning) return;
+
+      if (!window.Html5Qrcode) {
+        showMessage('Scanner non disponibile. Ricarica la pagina.');
+        return;
+      }
+
+      scanner = new Html5Qrcode('reader');
+
+      try {
+        const cameras = await Html5Qrcode.getCameras();
+
+        if (!cameras || cameras.length === 0) {
+          showMessage('Nessuna fotocamera disponibile.');
+          return;
+        }
+
+        const camera =
+          cameras.find(c => /back|rear|environment/i.test(c.label)) ||
+          cameras[0];
+
+        await scanner.start(
+          camera.id,
+          { fps: 10, qrbox: { width: 250, height: 250 } },
+          function(decodedText) {
+            if (!scanning) return;
+
+            scanning = false;
+
+            scanner.stop().then(() => {
+              showMessage('QR letto correttamente: ' + decodedText);
+
+              if (window.opener) {
+                window.opener.postMessage(
+                  {
+                    type: 'MTB_TEBAIDE_QR',
+                    code: decodedText
+                  },
+                  '*'
+                );
+              }
+            }).catch(() => {
+              showMessage('QR letto: ' + decodedText);
+            });
+          }
+        );
+
+        scanning = true;
+        showMessage('Inquadra il QR code della tessera.');
+
+      } catch (error) {
+        scanning = false;
+        showMessage('Errore fotocamera: ' + error);
+      }
+    }
+
+    function stopScanner() {
+      if (scanner && scanning) {
+        scanner.stop().then(() => {
+          scanning = false;
+          showMessage('Fotocamera fermata.');
+        }).catch(error => {
+          showMessage('Errore: ' + error);
+        });
+      }
+    }
+  </script>
+</body>
+</html>
