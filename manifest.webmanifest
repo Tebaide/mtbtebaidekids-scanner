@@ -1,11 +1,11 @@
 {
   "name": "MTB TEBAIDE KIDS",
   "short_name": "MTB Kids",
-  "start_url": "./",
+  "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#ffcc00",
+  "theme_color": "#ffcc00",
   "icons": [
     {
       "src": "icon-192.png",
@@ -16,12 +16,6 @@
     {
       "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-1024.png",
-      "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "any"
     }
